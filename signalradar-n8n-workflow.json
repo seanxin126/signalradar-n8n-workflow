@@ -1,0 +1,160 @@
+{
+  "id": "signalradar-n8n-b2b-intent",
+  "name": "SignalRadar - B2B Buying Intent & Competitor Pain",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtTime": "09:00",
+              "fields": {
+                "unit": "days",
+                "amount": 1
+              }
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-trigger-01",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "content": "## SignalRadar Setup\n\n1. **Apify** — set `APIFY_TOKEN` in n8n **Credentials / Environment**.\n   Grab a personal token: https://apify.com/account/integrations\n   Actor: https://apify.com/seanxin/b2b-buying-intent-pain-radar\n2. **Slack** — add a **Slack** credential (or replace the Slack node with an\n   HTTP Request to your Slack **incoming webhook** URL).\n3. Edit the HTTP Request body to tune `competitors`, `nicheKeywords`, `sources`,\n   `subreddits`, `daysBack`, `minIntentScore`, `maxResults`.\n4. Active items flow: Schedule -> Apify -> IF (intentScore >= 4) -> Slack.",
+        "height": 420,
+        "width": 340
+      },
+      "id": "node-sticky-note-01",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-80, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/seanxin~b2b-buying-intent-pain-radar/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN || 'YOUR_APIFY_TOKEN' }}"
+            }
+          ],
+          "compositeValue": ""
+        },
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"competitors\": [\"Instantly\", \"Apollo.io\", \"Lemlist\", \"Smartlead\"],\n  \"nicheKeywords\": [\"cold email\", \"cold outreach\", \"deliverability\"],\n  \"sources\": [\"hackernews\", \"reddit_rss\", \"github_issues\", \"devto\"],\n  \"subreddits\": [\"coldemail\", \"sales\", \"SaaS\"],\n  \"daysBack\": 30,\n  \"minIntentScore\": 3,\n  \"maxResults\": 50\n}",
+        "options": {}
+      },
+      "id": "node-http-apify-01",
+      "name": "HTTP Request (Apify Radar)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-intent-gte-4",
+              "leftValue": "={{ $json.intentScore }}",
+              "rightValue": "4",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-intent-01",
+      "name": "IF (intentScore >= 4)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "selectChannel": "list",
+        "channelId": "general",
+        "text": "=🚨 **High-intent buying signal** ({{ $json.intentScore }}/5)\n• Pain: {{ $json.painCategory }}\n• Source: {{ $json.source }}\n• Title: {{ $json.title }}\n• Link: {{ $json.url }}\n• Safe reply angle: {{ $json.safeReplyAngle }}",
+        "otherOptions": {}
+      },
+      "id": "node-slack-notify-01",
+      "name": "Slack (Notify)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1000, 300],
+      "alwaysOutputData": false,
+      "retryOnFail": false
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Apify Radar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request (Apify Radar)": {
+      "main": [
+        [
+          {
+            "node": "IF (intentScore >= 4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF (intentScore >= 4)": {
+      "main": [
+        [
+          {
+            "node": "Slack (Notify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "timezone": "UTC"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "signalradar",
+      "id": "tag-signalradar"
+    }
+  ]
+}
