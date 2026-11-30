@@ -17,6 +17,15 @@ non-spam `safeReplyAngle` you can paste into a reply.
 
 ---
 
+## Proof in the Wild: the Public Churn Radar
+
+This exact pipeline produces [`awesome-saas-churn-radar`](https://github.com/seanxin126/awesome-saas-churn-radar) — a weekly, evidence-verified log of real B2B buyers publicly abandoning expensive SaaS tools. Every entry carries the verbatim quote, a 1–5 intent score, a pain category and a source URL; no fake testimonials.
+
+- Latest: [Special Issue 01 — Instantly & Lemlist deliverability collapse & churn intel (5 verified leads)](https://github.com/seanxin126/awesome-saas-churn-radar/blob/main/reports/special_issue_01.md)
+- [⚡ Automate That Radar for your own competitors](https://github.com/seanxin126/awesome-saas-churn-radar#automate-this-radar) — point this workflow at your market and the same quality of leads lands in **your** Slack, daily.
+
+---
+
 ## Architecture
 
 ```
