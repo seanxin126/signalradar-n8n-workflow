@@ -72,7 +72,7 @@ Optional: export `APIFY_TOKEN` in the n8n environment so the token never lives i
 ### 1. Import the workflow
 
 In n8n: **Workflows → ⋯ → Import from File**, then pick
-[`signalradar-n8n-workflow.json`](</home/seanxin/intent-radar-mvp/trojan-horses/n8n-template/signalradar-n8n-workflow.json>).
+[`signalradar-n8n-workflow.json`](./signalradar-n8n-workflow.json).
 
 CLI alternative (self-hosted, with the n8n user directory mounted):
 
@@ -205,9 +205,9 @@ node after `IF (intentScore >= 4)` — the item shape above maps one column per 
 ## Related deliverables
 
 - MCP server for the same Actor (use it from Claude, Cursor or Windsurf):
-  [`../competitor-pain-mcp/`](/home/seanxin/intent-radar-mvp/trojan-horses/competitor-pain-mcp)
+  [`competitor-pain-mcp`](https://github.com/seanxin126/competitor-pain-mcp)
 - Copy for the official n8n.io community listing:
-  [`N8N_LISTING_GUIDE.md`](/home/seanxin/intent-radar-mvp/trojan-horses/n8n-template/N8N_LISTING_GUIDE.md)
+  [`N8N_LISTING_GUIDE.md`](./N8N_LISTING_GUIDE.md)
 
 ## License
 
